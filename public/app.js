@@ -1,6 +1,10 @@
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
+/* 휴대폰 화면 확대(두 번 탭·두 손가락) 막기 */
+document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+(function(){var last=0;document.addEventListener('touchend',function(e){var n=Date.now(),t=e.target;if(n-last<320&&!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')))e.preventDefault();last=n},{passive:false})})();
 var cv=$('world');
 function fail(){$('err').style.display='block';$('go').classList.add('hide')}
 if(!window.THREE){fail();return}
@@ -640,7 +644,7 @@ function visit(k){var s=stations[k];if(s.v)return;s.v=true;visited++;
   $('d'+k).classList.add('on');$('cnt').textContent=visited+' / 14';$('stamp').textContent='순례 수첩에 도장을 받았습니다';
   if(AU){AU.chime(PENTA[k%8],.05,2.6);AU.chime(PENTA[(k+2)%8]*2,.025,2.2,.18)}
   if(visited===14)setTimeout(finale,2200)}
-function showCard(k){card=k;var c=$('card');if(k<0){c.classList.remove('show');return}
+function showCard(k){card=k;document.body.classList.toggle('carding',k>=0);var c=$('card');if(k<0){c.classList.remove('show');return}
   $('cno').textContent='십자가의 길 · 제 '+(k+1)+' 처';$('cti').textContent=ST[k][0];$('cme').textContent=ST[k][1];$('stamp').textContent=stations[k].v?'순례 수첩에 도장을 받았습니다':'';c.classList.add('show')}
 var zones=[{n:'성지 입구',d:'은총의 언덕에 오신 것을 환영합니다. 길을 따라 성당과 십자가의 길로 이어집니다.',x:0,z:41,r:4},
   {n:'성당',d:'한옥 양식의 작은 성당입니다. 안으로 들어가 잠시 머물러 보세요.',x:0,z:5,r:6.5},
