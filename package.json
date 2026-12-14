@@ -1,0 +1,16 @@
+{
+  "name": "pilgrim-metaverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "은총의 언덕 — 로그인 없이 함께 걷는 성지순례 메타버스 (웹 + 실시간 서버)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@colyseus/ws-transport": "0.15.3",
+    "colyseus": "0.15.57",
+    "express": "4.21.2"
+  }
+}
