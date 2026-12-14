@@ -35,4 +35,12 @@ function mask(text) {
   return out;
 }
 
-module.exports = { clean, mask };
+// 관리자·성직자를 사칭하는 이름은 '순례자'로 바꿉니다. 필요하면 단어를 더하세요.
+const RESERVED = /관리자|운영자|운영진|관리인|admin|moderator|신부님|주교님|추기경|교황|claude|anthropic/i;
+function safeName(s) {
+  const n = mask(clean(s, 12));
+  if (!n) return '';
+  return RESERVED.test(n.replace(/[^\p{L}\p{N}]/gu, '')) ? '순례자' : n;
+}
+
+module.exports = { clean, mask, safeName };
