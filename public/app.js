@@ -701,7 +701,7 @@ function findTarget(){
 function act(){if(!target)return;
   if(target.k==='st'){visit(target.i);prayT=2.5;prayAt=stations[target.i]}
   else if(target.k==='cd'){if(litN>=36){blowOut();prayT=1.2;prayAt=GR}else if(lightCandle()){if(AU)AU.chime(PENTA[litN%8]*2,.035,2.4);toast('촛불을 봉헌했습니다','지금 마음에 품은 이를 위해 잠시 기도하세요.');prayT=3.5;prayAt=GR}}
-  else if(target.k==='bl'){bellAmp=1;NET.bell++;if(AU)AU.bell(196,.2);prayAt=null;prayT=0}
+  else if(target.k==='bl'){if(performance.now()-(act.lb||0)<4000)return;act.lb=performance.now();bellAmp=1;NET.bell++;if(AU)AU.bell(196,.2);toast('종소리','함께 있는 모든 순례자에게 종소리가 울렸습니다.');prayAt=null;prayT=0}
   else if(target.k==='sit')sit(target.s);else if(target.k==='up')stand()}
 function sit(s){if(stroll)setStroll(false);sitAt=s;P.vx=P.vz=0;P.x=s.x;P.z=s.z;P.tyaw=s.ry+Math.PI;P.tpitch=view===3?-.12:.02;if(AU)AU.chime(PENTA[2],.025,2.4);
   toast('잠시 쉬어 갑니다',touch?'움직이거나 일어나기 버튼을 누르면 일어납니다.':'E 키나 이동 키를 누르면 일어납니다.')}
@@ -757,7 +757,7 @@ function netPeers(){var g=NET.grp;if(!g)return;var ps=g.peers(),seen={},n=0;
     seen[p.peer]=1;var q=p.presence||{};
     o.tx=num(q.x,-70,70,o.tx);o.tz=num(q.z,-70,70,o.tz);o.ty=num(q.y,-5,15,o.ty);o.tr=num(q.r,-1e3,1e3,o.tr);o.v=num(q.v,0,8,0);o.s=q.s?1:0;o.p=q.p?1:0;o.ch=q.c===1?1:0;o.fit=Math.round(num(q.o,0,3,0));o.by=p.by;o.nm=typeof q.n==='string'?cleanName(q.n):'';if(o.nm)o.tag.userData.set(o.nm);
     var mi=num(q.mi,0,1e9,0);if(o.mi==null)o.mi=mi;else if(mi!==o.mi){o.mi=mi;var mt=typeof q.m==='string'?cleanMsg(q.m):'';if(mt){if(!o.bub)o.bub=bubble();o.bub.userData.say(mt);if(o.c)o.c.wv=2.2;logMsg(o.nm||o.tag.userData.txt||'순례자',mt,false);if(AU)AU.chime(PENTA[2]*2,.012,.7)}}
-    var b=num(q.b,0,1e6,0);if(o.b!=null&&b>o.b){bellAmp=1;if(AU)AU.bell(196,.2*Math.max(.15,1-Math.hypot(BELL.x-P.x,BELL.z-P.z)/80))}o.b=b;
+    var b=num(q.b,0,1e6,0);if(o.b!=null&&b>o.b&&performance.now()-(netPeers.lb||0)>3000){netPeers.lb=performance.now();bellAmp=1;if(AU)AU.bell(196,.2);toast('종소리',(o.nm||o.tag.userData.txt||'순례자')+' 님이 종을 쳤습니다. 잠시 함께 기도해요.')}o.b=b;
     if(o.fresh&&q.x!=null){o.x=o.tx;o.z=o.tz;o.y=o.ty;o.r=o.tr;o.fresh=false}});
   Object.keys(NET.others).forEach(function(k){if(!seen[k]){var o=NET.others[k];if(o.c)scene.remove(o.c.root);if(o.bub)scene.remove(o.bub);scene.remove(o.tag);scene.remove(o.dot);delete NET.others[k]}});
   $('whon').textContent=n+'명 / '+NET.max;netNames()}
