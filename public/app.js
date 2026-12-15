@@ -589,7 +589,7 @@ keyL.shadow.bias=-.0006;keyL.shadow.normalBias=.06;scene.add(keyL.target);
 var keyDir=vec(-.6,.55,-.55).normalize();
 (function(){var m=new THREE.Mesh(groundGeo,new THREE.ShadowMaterial({color:0x0a0418,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;scene.add(m)})();
 var composer=null;
-try{if(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.7,.55,.62))}}catch(e){composer=null}
+try{if(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){var crt=new THREE.WebGLRenderTarget(innerWidth*DPR,innerHeight*DPR,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});try{crt.depthTexture=new THREE.DepthTexture(innerWidth*DPR,innerHeight*DPR);crt.depthTexture.type=THREE.UnsignedIntType}catch(e){}composer=new THREE.EffectComposer(renderer,crt);composer.addPass(new THREE.RenderPass(scene,camera));composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.7,.55,.62))}}catch(e){composer=null}
 
 /* ---------- the pilgrim ---------- */
 var EYE=1.65,P={x:0,z:48,fy:0,vx:0,vz:0,yaw:0,pitch:.04,tyaw:0,tpitch:.04};
@@ -831,7 +831,7 @@ $('talk').addEventListener('click',function(){if(CH.open)closeChat();else openCh
 netStart();
 
 /* ---------- loop ---------- */
-function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(DPR);composer.setSize(w,h)}camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(composer){if(crt&&crt.depthTexture){crt.depthTexture.image.width=w*DPR;crt.depthTexture.image.height=h*DPR}composer.setPixelRatio(DPR);composer.setSize(w,h)}camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 var still=matchMedia('(prefers-reduced-motion:reduce)').matches,last=performance.now(),T=0,lastPrompt='',
     fp=flies.geometry.attributes.position,cfp=candleFl.material,mp=motes.geometry.attributes.position;
